@@ -1104,6 +1104,9 @@ lemma iSup_unique [Unique ι] (f : ι → α) : ⨆ i, f i = f default := by
 theorem iSup_bot [OrderBot α] : (⨆ _ : ι, ⊥ : α) = ⊥ :=
   bot_unique iSup_const_le
 
+@[to_dual]
+theorem iSup_emptyset [OrderBot α] {f : β → α} : ⨆ x ∈ (∅ : Set β), f x = ⊥ := by simp
+
 end OrderSupSet
 
 @[to_dual self (reorder := a b, Ha Hb)]

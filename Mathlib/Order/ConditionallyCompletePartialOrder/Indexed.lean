@@ -104,6 +104,9 @@ lemma ciSup_eq_ite {p : Prop} [Decidable p] {f : p → α} :
   by_cases H : p <;> simp [H]
 
 @[to_dual]
+theorem ciSup_univ {f : β → α} : ⨆ x ∈ (univ : Set β), f x = ⨆ x, f x := by simp
+
+@[to_dual]
 theorem cbiSup_eq_of_forall {p : ι → Prop} {f : Subtype p → α} (hp : ∀ i, p i) :
     ⨆ (i) (h : p i), f ⟨i, h⟩ = iSup f := by
   simp only [hp, ciSup_unique]
