@@ -126,9 +126,7 @@ theorem le_ciSup₂ {f : ∀ i, κ i → α} (H : BddAbove <| ⋃ i, range (f i)
     le_ciSup (H.mono <| subset_iUnion (range <| f ·) i) j
 
 @[to_dual]
-theorem ciSup₂_eq_bot [OrderBot α] {f : ∀ i, κ i → α}
-    (H : BddAbove <| ⋃ i, (range (f i)))
-    :
+theorem ciSup₂_eq_bot [OrderBot α] {f : ∀ i, κ i → α} (H : BddAbove <| ⋃ i, (range (f i))) :
     ⨆ (i) (j), f i j = ⊥ ↔ ∀ i j, f i j = ⊥ := by
   cases isEmpty_or_nonempty ι
   · simp
@@ -200,17 +198,17 @@ theorem ciSup₂_mono' {ι'} {κ' : ι' → Sort*} {f : ∀ i, κ i → α} {g :
     le_ciSup₂_of_le B i' j' h
 
 @[to_dual]
-theorem ciSup_const_mono_of_nonempty [Nonempty ι] {ι'} (h : ι → ι') :
+theorem ciSup_const_mono [Nonempty ι] {ι'} (h : ι → ι') :
     ⨆ _ : ι, a ≤ ⨆ _ : ι', a := by
   refine ciSup_le <| le_ciSup (α := α) ?_ ∘ h
   have := Nonempty.map h (by assumption)
   simp
 
 @[to_dual]
-theorem ciSup_const_mono [OrderBot α] {ι'} (h : ι → ι') : ⨆ _ : ι, a ≤ ⨆ _ : ι', a := by
+theorem ciSup_const_mono_of_orderBot [OrderBot α] {ι'} (h : ι → ι') : ⨆ _ : ι, a ≤ ⨆ _ : ι', a := by
   cases isEmpty_or_nonempty ι
   · simp
-  exact ciSup_const_mono_of_nonempty h
+  exact ciSup_const_mono h
 
 @[to_dual self (reorder := hf hf')]
 lemma ciInf_le_ciSup [Nonempty ι] {f : ι → α} (hf : BddBelow (range f)) (hf' : BddAbove (range f)) :
@@ -228,7 +226,7 @@ theorem ciSup_ciInf_le_ciInf_ciSup {ι'} [Nonempty ι] (f : ι → ι' → α)
 theorem cbiSup_mono [OrderBot α] {f : ι → α} (H : BddAbove (range f))
     {p q : ι → Prop} (hpq : ∀ i, p i → q i) :
     ⨆ (i) (_ : p i), f i ≤ ⨆ (i) (_ : q i), f i := by
-  refine ciSup_mono ?_ fun i ↦ ciSup_const_mono (hpq i)
+  refine ciSup_mono ?_ fun i ↦ ciSup_const_mono_of_orderBot (hpq i)
   obtain ⟨a, ha⟩ := H
   use a
   simp only [mem_upperBounds, mem_range, forall_exists_index, forall_apply_eq_imp_iff] at ha ⊢
