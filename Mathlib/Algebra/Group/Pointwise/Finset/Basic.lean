@@ -144,29 +144,17 @@ def imageOneHom [DecidableEq β] [One β] [FunLike F α β] [OneHomClass F α β
   toFun := Finset.image f
   map_one' := by rw [image_one, map_one, singleton_one]
 
-@[to_additive (attr := simp)]
+@[to_additive (attr := to_dual (attr := simp), simp)]
 lemma sup_one [SemilatticeSup β] [OrderBot β] (f : α → β) : sup 1 f = f 1 := sup_singleton
 
-@[to_additive (attr := simp)]
+@[to_additive (attr := to_dual (attr := simp), simp)]
 lemma sup'_one [SemilatticeSup β] (f : α → β) : sup' 1 one_nonempty f = f 1 := rfl
 
-@[to_additive (attr := simp)]
-lemma inf_one [SemilatticeInf β] [OrderTop β] (f : α → β) : inf 1 f = f 1 := inf_singleton
-
-@[to_additive (attr := simp)]
-lemma inf'_one [SemilatticeInf β] (f : α → β) : inf' 1 one_nonempty f = f 1 := rfl
-
-@[to_additive (attr := simp)]
+@[to_additive (attr := to_dual (attr := simp), simp)]
 lemma max_one [LinearOrder α] : (1 : Finset α).max = 1 := rfl
 
-@[to_additive (attr := simp)]
-lemma min_one [LinearOrder α] : (1 : Finset α).min = 1 := rfl
-
-@[to_additive (attr := simp)]
+@[to_additive (attr := to_dual (attr := simp), simp)]
 lemma max'_one [LinearOrder α] : (1 : Finset α).max' one_nonempty = 1 := rfl
-
-@[to_additive (attr := simp)]
-lemma min'_one [LinearOrder α] : (1 : Finset α).min' one_nonempty = 1 := rfl
 
 @[to_additive (attr := simp)]
 lemma image_op_one [DecidableEq α] : (1 : Finset α).image op = 1 := rfl
@@ -237,25 +225,15 @@ theorem inv_singleton (a : α) : ({a} : Finset α)⁻¹ = {a⁻¹} :=
 theorem inv_insert (a : α) (s : Finset α) : (insert a s)⁻¹ = insert a⁻¹ s⁻¹ :=
   image_insert _ _ _
 
-@[to_additive (attr := simp)]
+@[to_additive (attr := to_dual (attr := simp), simp)]
 lemma sup_inv [SemilatticeSup β] [OrderBot β] (s : Finset α) (f : α → β) :
     sup s⁻¹ f = sup s (f ·⁻¹) :=
   sup_image ..
 
-@[to_additive (attr := simp)]
+@[to_additive (attr := to_dual (attr := simp), simp)]
 lemma sup'_inv [SemilatticeSup β] {s : Finset α} (hs : s⁻¹.Nonempty) (f : α → β) :
     sup' s⁻¹ hs f = sup' s hs.of_inv (f ·⁻¹) :=
   sup'_image ..
-
-@[to_additive (attr := simp)]
-lemma inf_inv [SemilatticeInf β] [OrderTop β] (s : Finset α) (f : α → β) :
-    inf s⁻¹ f = inf s (f ·⁻¹) :=
-  inf_image ..
-
-@[to_additive (attr := simp)]
-lemma inf'_inv [SemilatticeInf β] {s : Finset α} (hs : s⁻¹.Nonempty) (f : α → β) :
-    inf' s⁻¹ hs f = inf' s hs.of_inv (f ·⁻¹) :=
-  inf'_image ..
 
 @[to_additive] lemma image_op_inv (s : Finset α) : s⁻¹.image op = (s.image op)⁻¹ :=
   image_comm op_inv
@@ -474,7 +452,7 @@ def imageMulHom [DecidableEq β] : Finset α →ₙ* Finset β where
   toFun := Finset.image f
   map_mul' _ _ := image_mul _
 
-@[to_additive (attr := simp (default + 1))]
+@[to_additive (attr := to_dual (attr := simp (default + 1)), simp (default + 1))]
 lemma sup_mul_le {β} [SemilatticeSup β] [OrderBot β] {s t : Finset α} {f : α → β} {a : β} :
     sup (s * t) f ≤ a ↔ ∀ x ∈ s, ∀ y ∈ t, f (x * y) ≤ a :=
   sup_image₂_le
