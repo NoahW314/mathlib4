@@ -691,6 +691,11 @@ instance instNonemptyRange [Nonempty ι] (f : ι → α) : Nonempty (range f) :=
   (range_nonempty f).to_subtype
 
 @[simp]
+lemma range_const_eq_ite {α : Sort*} {b : β} [Decidable (Nonempty α)] :
+    range (fun (_ : α) ↦ b) = if Nonempty α then {b} else ∅ := by
+  split_ifs with h <;> simp_all
+
+@[simp]
 theorem image_union_image_compl_eq_range (f : α → β) : f '' s ∪ f '' sᶜ = range f := by grind
 
 theorem insert_image_compl_eq_range (f : α → β) (x : α) : insert (f x) (f '' {x}ᶜ) = range f := by

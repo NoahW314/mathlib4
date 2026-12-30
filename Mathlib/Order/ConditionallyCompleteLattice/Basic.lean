@@ -265,6 +265,11 @@ theorem ciSup_eq_bot [OrderBot α] {f : ι → α} (hf : BddAbove (.range f) := 
     ⨆ i, f i = ⊥ ↔ ∀ i, f i = ⊥ :=
   (csSup_eq_bot hf).trans (by simp)
 
+@[to_dual (attr := simp) ciInf_lt_top]
+lemma bot_lt_ciSup [OrderBot α] {f : ι → α} (hf : BddAbove (.range f) := by bddDefault) :
+    ⊥ < ⨆ i, f i ↔ ∃ i, ⊥ < f i := by
+  simp [bot_lt_iff_ne_bot, ciSup_eq_bot hf]
+
 end ConditionallyCompleteLattice
 
 instance Pi.conditionallyCompleteLattice {ι : Type*} {α : ι → Type*}

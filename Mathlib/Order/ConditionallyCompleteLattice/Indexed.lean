@@ -103,19 +103,53 @@ theorem ciSup_extend [Nonempty ι] {f : ι → β} {g : ι → α} (hf : Factors
 /-- If the set of all `f i j` is bounded above, then so is the set of the supremums of every row -/
 @[to_dual /-- If the set of all `f i j` is bounded below, then so is the set of the infimums of
 every row -/]
-theorem BddAbove.range_iSup_of_iUnion_range {κ : ι → Sort*} {f : ∀ i, κ i → α}
-    (H : BddAbove <| ⋃ i, range (f i)) : BddAbove <| range fun i ↦ ⨆ j, f i j := by
+theorem BddAbove.range_iSup_of_iUnion_range {f : ∀ i, κ i → α} (H : BddAbove <| ⋃ i, range (f i)) :
+    BddAbove <| range fun i ↦ ⨆ j, f i j := by
   have ⟨a, h⟩ := H
   refine ⟨a ⊔ (sSup ∅), fun x ⟨i, hx⟩ ↦ hx ▸ ?_⟩
   cases isEmpty_or_nonempty <| κ i
   · exact iSup_of_empty' (f i) ▸ le_sup_right
   exact ciSup_le fun j ↦ le_sup_of_le_left <| h ⟨_, ⟨i, rfl⟩, ⟨j, rfl⟩⟩
 
+@[to_dual le_ciInf₂_iff]
+theorem ciSup₂_le_iff [Nonempty ι] [∀ i, Nonempty (κ i)] {f : ∀ i, κ i → α}
+    (H : BddAbove <| ⋃ i, range (f i)) :
+    ⨆ (i) (j), f i j ≤ a ↔ ∀ i j, f i j ≤ a := by
+  rw [ciSup_le_iff H.range_iSup_of_iUnion_range]
+  congr!
+  rw [ciSup_le_iff <| H.mono <| subset_iUnion (range <| f ·) _]
+
 @[to_dual ciInf₂_le]
-theorem le_ciSup₂ {κ : ι → Sort*} {f : ∀ i, κ i → α} (H : BddAbove <| ⋃ i, range (f i)) (i : ι)
-    (j : κ i) : f i j ≤ ⨆ (i) (j), f i j :=
+theorem le_ciSup₂ {f : ∀ i, κ i → α} (H : BddAbove <| ⋃ i, range (f i)) (i : ι) (j : κ i) :
+    f i j ≤ ⨆ (i) (j), f i j :=
   le_ciSup_of_le H.range_iSup_of_iUnion_range i <|
     le_ciSup (H.mono <| subset_iUnion (range <| f ·) i) j
+
+@[to_dual]
+theorem ciSup₂_eq_bot [OrderBot α] {f : ∀ i, κ i → α}
+    (H : BddAbove <| ⋃ i, (range (f i)))
+    :
+    ⨆ (i) (j), f i j = ⊥ ↔ ∀ i j, f i j = ⊥ := by
+  cases isEmpty_or_nonempty ι
+  · simp
+  simp_rw [eq_bot_iff]
+  rw [ciSup_le_iff H.range_iSup_of_iUnion_range]
+  congr!
+  rename_i i
+  cases isEmpty_or_nonempty (κ i)
+  · simp
+  rw [ciSup_le_iff <| H.mono <| subset_iUnion (range <| f ·) i]
+
+@[to_dual ciInf_le_ciInf₂]
+theorem ciSup₂_le_ciSup (κ : ι → Sort*) [Nonempty ι] [∀ i, Nonempty (κ i)] (f : ι → α)
+    (H : BddAbove (range f)) :
+    ⨆ (i) (_ : κ i), f i ≤ ⨆ i, f i :=
+  ciSup₂_le fun i _ ↦ le_ciSup H i
+
+@[to_dual ciInf₂_le_of_le]
+theorem le_ciSup₂_of_le {f : ∀ i, κ i → α} (H : BddAbove <| ⋃ i, range (f i)) (i : ι) (j : κ i)
+    (h : a ≤ f i j) : a ≤ ⨆ (i) (j), f i j :=
+  h.trans <| le_ciSup₂ H i j
 
 /-- The indexed suprema of two functions are comparable if the functions are pointwise comparable -/
 @[to_dual (attr := gcongr low) /-- The indexed infimum of two functions are comparable if the
@@ -125,6 +159,14 @@ theorem ciSup_mono {f g : ι → α} (B : BddAbove (range g)) (H : ∀ x, f x �
   cases isEmpty_or_nonempty ι
   · rw [iSup_of_empty', iSup_of_empty']
   · exact ciSup_le fun x => le_ciSup_of_le B x (H x)
+
+@[to_dual]
+theorem ciSup₂_mono [Nonempty ι] [∀ i, Nonempty (κ i)] {f g : ∀ i, κ i → α}
+    (B : BddAbove <| ⋃ i, range (g i)) (H : ∀ i j, f i j ≤ g i j) :
+    ⨆ (i) (j), f i j ≤ ⨆ (i) (j), g i j := by
+  cases isEmpty_or_nonempty ι
+  · rw [iSup_of_empty', iSup_of_empty']
+  · exact ciSup₂_le fun i j => le_ciSup₂_of_le B _ _ (H i j)
 
 @[to_dual]
 theorem ciSup_sup_eq {f g : ι → α} (Hf : BddAbove <| range f) (Hg : BddAbove <| range g) :
@@ -141,14 +183,57 @@ theorem le_ciSup_set {f : β → α} {s : Set β} (H : BddAbove (f '' s)) {c : �
   (le_csSup H <| mem_image_of_mem f hc).trans_eq sSup_image'
 
 @[to_dual]
-theorem ciSup_mono_of_forall_exists {ι'} [Nonempty ι] {f : ι → α} {g : ι' → α}
+theorem ciSup_mono' {ι'} [Nonempty ι] {f : ι → α} {g : ι' → α}
     (hg : BddAbove <| range g) (h : ∀ i, ∃ i', f i ≤ g i') : ⨆ i, f i ≤ ⨆ i', g i' :=
   ciSup_le fun i ↦ h i |>.elim <| le_ciSup_of_le hg
+
+@[deprecated ciSup_mono' (since := "2026-12-30")]
+alias ciSup_mono_of_forall_exists := ciSup_mono'
+
+@[to_dual]
+theorem ciSup₂_mono' {ι'} {κ' : ι' → Sort*} {f : ∀ i, κ i → α} {g : ∀ i', κ' i' → α}
+    [Nonempty ι] [∀ i, Nonempty (κ i)] (B : BddAbove <| ⋃ i, range (g i))
+    (h : ∀ i j, ∃ i' j', f i j ≤ g i' j') :
+    ⨆ (i) (j), f i j ≤ ⨆ (i) (j), g i j :=
+  ciSup₂_le fun i j =>
+    let ⟨i', j', h⟩ := h i j
+    le_ciSup₂_of_le B i' j' h
+
+@[to_dual]
+theorem ciSup_const_mono_of_nonempty [Nonempty ι] {ι'} (h : ι → ι') :
+    ⨆ _ : ι, a ≤ ⨆ _ : ι', a := by
+  refine ciSup_le <| le_ciSup (α := α) ?_ ∘ h
+  have := Nonempty.map h (by assumption)
+  simp
+
+@[to_dual]
+theorem ciSup_const_mono [OrderBot α] {ι'} (h : ι → ι') : ⨆ _ : ι, a ≤ ⨆ _ : ι', a := by
+  cases isEmpty_or_nonempty ι
+  · simp
+  exact ciSup_const_mono_of_nonempty h
 
 @[to_dual self (reorder := hf hf')]
 lemma ciInf_le_ciSup [Nonempty ι] {f : ι → α} (hf : BddBelow (range f)) (hf' : BddAbove (range f)) :
     ⨅ i, f i ≤ ⨆ i, f i :=
   (ciInf_le hf (Classical.arbitrary _)).trans <| le_ciSup hf' (Classical.arbitrary _)
+
+@[to_dual none]
+theorem ciSup_ciInf_le_ciInf_ciSup {ι'} [Nonempty ι] (f : ι → ι' → α)
+    (H : ∀ i, BddBelow <| Set.range (f i))
+    (H' : ∀ j, BddAbove <| Set.range (fun i ↦ f i j)) :
+    ⨆ i, ⨅ j, f i j ≤ ⨅ j, ⨆ i, f i j :=
+  ciSup_le fun i ↦ ciInf_mono (H i) fun j ↦ le_ciSup (f := fun i ↦ f i j) (H' j) _
+
+@[to_dual]
+theorem cbiSup_mono [OrderBot α] {f : ι → α} (H : BddAbove (range f))
+    {p q : ι → Prop} (hpq : ∀ i, p i → q i) :
+    ⨆ (i) (_ : p i), f i ≤ ⨆ (i) (_ : q i), f i := by
+  refine ciSup_mono ?_ fun i ↦ ciSup_const_mono (hpq i)
+  obtain ⟨a, ha⟩ := H
+  use a
+  simp only [mem_upperBounds, mem_range, forall_exists_index, forall_apply_eq_imp_iff] at ha ⊢
+  intro i
+  exact le_trans iSup_const_le (ha i)
 
 @[to_dual]
 lemma ciSup_prod {f : β × γ → α} (hf : BddAbove (Set.range f)) :
